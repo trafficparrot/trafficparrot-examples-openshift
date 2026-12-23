@@ -1,4 +1,4 @@
-FROM debian:buster
+FROM debian:13-slim
 
 ARG TRAFFIC_PARROT_ZIP
 ARG ACCEPT_LICENSE
@@ -9,7 +9,7 @@ RUN test $ACCEPT_LICENSE = true
 WORKDIR /opt
 
 ADD $TRAFFIC_PARROT_ZIP trafficparrot.zip
-RUN apt-get update && apt-get install unzip -y && unzip trafficparrot.zip && rm trafficparrot.zip && mv trafficparrot-*-jre-* trafficparrot
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && unzip trafficparrot.zip && rm trafficparrot.zip && mv trafficparrot-*-jre-* trafficparrot
 
 # Change the group of /opt/trafficparrot to the root group and set group permissions the same as user permissions
 # This allows OpenShift to run the image as any user in the root group and retain the intended user permissions

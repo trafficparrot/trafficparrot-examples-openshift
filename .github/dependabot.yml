@@ -1,0 +1,11 @@
+# Checks once a month for a newer Debian release for the Traffic Parrot image. GitHub's security
+# alerts do not cover Docker images. The Dockerfile names Debian by number (13) and not by name
+# (trixie), because only a numbered tag can be compared with a newer one.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /openshift/trafficparrot
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
