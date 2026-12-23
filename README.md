@@ -19,14 +19,14 @@ There are a number of ways you can do this, for example:
 1. [OpenShift Origin 3](https://github.com/openshift/origin) open source edition hosted in [AWS](https://sysdig.com/blog/deploy-openshift-aws/)
 1. [OpenShift Origin 3](https://github.com/openshift/origin) open source edition hosted on premise
 1. Red Hat commercial edition hosted in [OpenShift 3 Online](https://www.openshift.com/products/pricing/)
-1. Red Hat commercial edition hosted in [AWS](https://aws.amazon.com/quickstart/architecture/openshift/) (requires a [Red Hat subscription](https://www.redhat.com/wapps/ugc/register.html))
+1. Red Hat commercial edition hosted in AWS (requires a [Red Hat subscription](https://www.redhat.com/wapps/ugc/register.html))
 1. Red Hat commercial edition hosted on premise (requires a [Red Hat subscription](https://www.redhat.com/wapps/ugc/register.html))
 
 You will need 2Gi free RAM and 2Gi free persistent volume storage to run the entire CI/CD demo including a Jenkins pipeline, demo application deployment and a Traffic Parrot deployment.
 
 ## Install required tools
-1. You will need the `oc` [client tool](https://www.okd.io/download.html#oc-platforms) to issue commands to the cluster
-1. You will need [Docker](https://docs.docker.com/install/#supported-platforms) to be able to build and push custom Docker images to the registry
+1. You will need the `oc` [client tool](https://github.com/openshift/origin/releases/tag/v3.11.0) to issue commands to the cluster: download `openshift-origin-client-tools` for your system
+1. You will need [Docker](https://docs.docker.com/engine/install/) to be able to build and push custom Docker images to the registry
 
 ## Log in to the OpenShift 3 cluster
 
@@ -77,20 +77,20 @@ docker login -u developer -p $(oc whoami -t) ${CLUSTER_REGISTRY}
 We build the image locally and tag it ready to be used in the cluster registry.
 
 Note that you must set build arguments:
-1. `TRAFFIC_PARROT_ZIP` is a HTTP location or a local file location. You can [download a trial copy](https://trafficparrot.com/download.html?utm_source=trafficparrot-examples-openshift).
+1. `TRAFFIC_PARROT_ZIP` is an HTTP location or a local file location of the Traffic Parrot release zip for Linux that includes Java, `trafficparrot-linux-x64-jre-<version>.zip`: the image installs no Java of its own. You can [download a trial copy](https://trafficparrot.com/download.html?utm_source=trafficparrot-examples-openshift).
 1. `ACCEPT_LICENSE` should be set to `true` if you accept the terms of the [LICENSE](LICENSE)
 
 ```
 docker build \
 --build-arg TRAFFIC_PARROT_ZIP=<fill this in> \
 --build-arg ACCEPT_LICENSE=<fill this in> \
---tag trafficparrot:4.1.6 \
+--tag trafficparrot:local \
 --file openshift/trafficparrot/Dockerfile .
 ```
 
 Next, we tag and push to the cluster registry:
 ```
-docker tag trafficparrot:4.1.6 ${CLUSTER_REGISTRY}/trafficparrot-test/trafficparrot-image
+docker tag trafficparrot:local ${CLUSTER_REGISTRY}/trafficparrot-test/trafficparrot-image
 docker push ${CLUSTER_REGISTRY}/trafficparrot-test/trafficparrot-image
 ```
 
@@ -160,7 +160,7 @@ To clean up the pipeline:
 oc delete bc finance-pipeline
 ```
 
-To clean up the demo app:
+The pipeline prints both ids in its Jenkins log, as `Using demoId: finance-12345` and `Using trafficParrotId: trafficparrot-12345`. Set `DEMO_ID` and `TRAFFIC_PARROT_ID` to them. Then, to clean up the demo app:
 ```
 oc delete all -l "app=${DEMO_ID}"
 oc delete configmap ${DEMO_ID}-config
